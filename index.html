@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CI/CD pipeline and Terraform starter generator (GitHub Actions, GitLab, Jenkins) | Qbit</title>
+<meta name="description" content="Pick your stack and get ready files: GitHub Actions, GitLab CI or Jenkins pipeline, Dockerfile, Kubernetes, and Terraform for AWS (S3 + CloudFront site, EC2, VPC, keyless OIDC deploy role). No keys asked.">
+<script>function qtrack(){}</script>
+<style>
+:root{--bg:#0b1120;--card:#111a2e;--card2:#0b1222;--line:#26334d;--line2:#334155;--ink:#e2e8f0;--mute:#94a3b8;--blue:#3b82f6;--blue2:#93c5fd;--ok:#22c55e;--warn:#f59e0b}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}a{color:var(--blue2)}button{font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:#0d1526;flex-wrap:wrap}.logo{font-weight:800;font-size:20px;text-decoration:none;color:var(--ink)}.logo span{color:var(--blue)}header nav{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}header nav a{color:var(--mute);text-decoration:none;font-size:14px}
+.page{max-width:1180px;margin:0 auto;padding:20px 16px 40px}h1{font-size:clamp(24px,4vw,34px);margin:4px 0 8px}.sub{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:16px;margin-top:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;padding:10px 12px}legend{font-size:13px;font-weight:700;color:#7dd3fc;padding:0 6px}
+label.o{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;margin:5px 0;cursor:pointer}label.o input{margin-top:4px}
+.f{display:block;font-size:13px;color:var(--mute);margin:6px 0}.f input{display:block;width:100%;margin-top:3px;font:15px Inter,system-ui,sans-serif;padding:8px 10px;border-radius:9px;border:1px solid var(--line2);background:var(--card2);color:var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1px solid var(--line2);background:var(--card2);color:var(--mute);border-radius:8px;padding:6px 10px;font-size:13px;font-family:ui-monospace,Menlo,monospace}.tabs button.on{background:#0c2a4a;border-color:var(--blue);color:#fff}
+pre{margin:0;background:#060b16;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;max-height:620px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#cbd5e1;white-space:pre}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.b{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--card2);color:var(--ink)}.b.pr{background:var(--blue);border-color:var(--blue);color:#fff}
+.note{font-size:13px;color:var(--mute);margin-top:8px}.msg{font-size:14px;min-height:20px}
+.safe{border:1px solid rgba(34,197,94,.4);background:rgba(34,197,94,.08);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+footer{border-top:1px solid var(--line);padding:18px 16px;color:var(--mute);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header><a class="logo" href="https://www.tryqbit.com/">Q<span>bit</span></a><nav><a href="https://www.tryqbit.com/cicd-lab.html">CI/CD Lab</a><a href="https://www.tryqbit.com/k8s-lab.html">Kubernetes Lab</a><a href="https://www.tryqbit.com/cloud-lab.html">Cloud Lab</a></nav></header>
+<div class="page">
+ <div class="sub" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:#7dd3fc;font-size:12px">Qbit DevOps starters · beta</div>
+ <h1>Get a pipeline and Terraform for your project</h1>
+ <p class="sub">Pick your stack. Qbit writes the files: a CI/CD pipeline, a Dockerfile, Kubernetes, and Terraform for AWS. Copy a file or download them all as a zip. Practise first in the <a href="https://www.tryqbit.com/cicd-lab.html">CI/CD Lab</a>.</p>
+ <div class="grid">
+  <form class="card" id="opts" onsubmit="return false">
+   <fieldset><legend>Pipeline</legend>
+    <label class="o"><input type="radio" name="ci" value="github" checked> GitHub Actions</label>
+    <label class="o"><input type="radio" name="ci" value="gitlab"> GitLab CI</label>
+    <label class="o"><input type="radio" name="ci" value="jenkins"> Jenkins</label>
+   </fieldset>
+   <fieldset><legend>Your app</legend>
+    <label class="o"><input type="radio" name="lang" value="node" checked> Node.js</label>
+    <label class="o"><input type="radio" name="lang" value="python"> Python</label>
+    <label class="o"><input type="radio" name="lang" value="java"> Java (Maven)</label>
+    <label class="o"><input type="radio" name="lang" value="static"> Static website (HTML)</label>
+    <label class="o"><input type="checkbox" id="docker"> Build a Docker image</label>
+   </fieldset>
+   <fieldset><legend>Deploy</legend>
+    <label class="o"><input type="radio" name="deploy" value="none" checked> Test and build only</label>
+    <label class="o"><input type="radio" name="deploy" value="s3"> Website to AWS S3 + CloudFront</label>
+    <label class="o"><input type="radio" name="deploy" value="k8s"> Kubernetes (rolling update)</label>
+    <label class="o"><input type="checkbox" id="approval"> Ask for approval before production</label>
+   </fieldset>
+   <fieldset><legend>Terraform (AWS)</legend>
+    <label class="o"><input type="checkbox" name="tf" value="vpc"> VPC with 2 public subnets</label>
+    <label class="o"><input type="checkbox" name="tf" value="ec2"> EC2 web server (nginx, SSH from your IP only)</label>
+    <label class="o"><input type="checkbox" name="tf" value="s3site"> S3 + CloudFront website</label>
+    <label class="o"><input type="checkbox" name="tf" value="oidc"> Keyless deploy role for GitHub / GitLab (OIDC)</label>
+   </fieldset>
+   <label class="f">Project name<input id="name" value="my-app" maxlength="40"></label>
+   <label class="f">Repo (owner/name)<input id="repo" value="your-org/your-repo" maxlength="80"></label>
+   <label class="f">Branch<input id="branch" value="main" maxlength="40"></label>
+   <label class="f">AWS region<input id="region" value="ap-south-1" maxlength="20"></label>
+   <label class="f">Build folder (for websites)<input id="outDir" value="dist" maxlength="40"></label>
+   <div class="note" id="auto"></div>
+  </form>
+  <div class="card">
+   <div class="row"><button class="b pr" id="dlAll" type="button">⬇ Download all (.zip)</button><button class="b" id="copy" type="button">Copy this file</button><span class="msg" id="msg" aria-live="polite"></span></div>
+   <div id="gate"></div>
+   <div class="tabs" id="tabs" role="tablist"></div>
+   <pre id="code" tabindex="0" aria-label="File content"></pre>
+   <div class="safe">🔒 <b>No keys or passwords, ever.</b> AWS deploys use OIDC (short-lived tokens for one role), image registries use the CI's own token, and anything secret stays in your CI's secret store. Qbit never sees your accounts.</div>
+   <p class="note">Checked by Qbit: GitHub workflows with actionlint, Terraform and YAML for syntax, in every combination. Not run in your account: read <code>terraform plan</code> before you apply, and start in a test account.</p>
+  </div>
+ </div>
+</div>
+<footer>Open source (MIT) · made by <a href="https://www.tryqbit.com/founder.html">Sandipan Biswas</a> · files are made in your browser · live version with labs at <a href="https://www.tryqbit.com/devops-starters.html">tryqbit.com</a></footer>
+<script src="qbit-starters.js"></script>
+<script>
+(function(){
+var $ = function(id){ return document.getElementById(id); }, R = null, cur = '';
+function val(n){ var e = document.querySelector('input[name=' + n + ']:checked'); return e ? e.value : ''; }
+function opts(){ return { ci:val('ci'), lang:val('lang'), deploy:val('deploy'), docker:$('docker').checked, approval:$('approval').checked,
+  tf:[].slice.call(document.querySelectorAll('input[name=tf]:checked')).map(function(e){ return e.value; }),
+  name:$('name').value, repo:$('repo').value.trim(), branch:$('branch').value.trim(), region:$('region').value.trim(), outDir:$('outDir').value.trim() }; }
+function draw(){
+  var k = val('deploy') === 'k8s'; if(k) $('docker').checked = true; $('docker').disabled = k; $('docker').parentNode.title = k ? 'Kubernetes needs an image' : '';
+  R = QbitStarters.generate(opts()); var o = R.options, notes = [];
+  if(val('deploy') === 's3' && val('lang') === 'java') notes.push('A Java app is not a static website, so S3 deploy is off. Pick Kubernetes instead.');
+  if(o.deploy === 's3') notes.push('S3 + CloudFront' + (o.ci !== 'jenkins' ? ' and the OIDC deploy role are' : ' is') + ' added to Terraform for the website deploy.');
+  if(val('ci') === 'jenkins' && document.querySelector('input[name=tf][value=oidc]:checked')) notes.push('The OIDC role is for GitHub and GitLab. On Jenkins, give the agent an IAM role instead.');
+  $('auto').textContent = notes.join(' ');
+  var names = Object.keys(R.files); if(names.indexOf(cur) < 0) cur = names[0];
+  var tb = $('tabs'); tb.textContent = '';
+  names.forEach(function(f){ var b = document.createElement('button'); b.type = 'button'; b.textContent = f; b.setAttribute('role','tab'); b.className = f === cur ? 'on' : ''; b.onclick = function(){ cur = f; draw(); }; tb.appendChild(b); });
+  $('code').textContent = R.files[cur];
+}
+document.getElementById('opts').addEventListener('input', draw); document.getElementById('opts').addEventListener('change', draw);
+$('copy').onclick = function(){ try{ navigator.clipboard.writeText(R.files[cur]); $('msg').textContent = 'Copied ' + cur + '.'; }catch(e){ $('msg').textContent = 'Select the text and copy it.'; } qtrack('starter_copy', { file:cur }); };
+$('dlAll').onclick = function(){
+  var go = function(){ var blob = QbitStarters.zip(R.files, R.options.name), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = R.options.name + '-qbit-starter.zip'; document.body.appendChild(a); a.click(); a.remove();
+    $('msg').textContent = 'Downloaded ' + Object.keys(R.files).length + ' files. Start with README-qbit.md.'; qtrack('starter_download', { ci:R.options.ci, lang:R.options.lang, deploy:R.options.deploy, tf:R.options.tf.join('+') }); };
+  go();
+};
+var q = new URLSearchParams(location.search); ['ci','lang','deploy'].forEach(function(k){ var v = q.get(k), e = v && document.querySelector('input[name=' + k + '][value="' + v.replace(/[^a-z0-9]/g,'') + '"]'); if(e) e.checked = true; });
+draw();
+window.__starters = { R:function(){ return R; } };
+})();
+</script>
+</body>
+</html>
